@@ -9,7 +9,9 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <!-- свои шрифты с кириллицей: Unbounded — заголовки, Geologica — текст, Martian Mono — подписи -->
-<link href="https://fonts.googleapis.com/css2?family=Doto:wght@800&family=Geologica:wght@300;400;500&family=Martian+Mono:wght@400;600&family=Space+Grotesk:wght@300;400;500&family=Space+Mono:wght@400;700&family=Inter:ital,wght@0,200;0,400;0,500;0,800;1,900&family=JetBrains+Mono:wght@400;500;700&family=Playfair+Display:ital,wght@0,700;1,400&family=Anton&family=Grenze+Gotisch:wght@700&family=Unbounded:wght@400;500;800&family=Instrument+Serif:ital@1&family=Major+Mono+Display&family=Bodoni+Moda:wght@900&family=Pixelify+Sans:wght@600&family=Syne:wght@800&family=Rubik+Mono+One&family=Monoton&family=Silkscreen:wght@700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Doto:wght@800&family=Geologica:wght@300;400;500&family=Martian+Mono:wght@400;600&family=Unbounded:wght@400;500&display=swap" rel="stylesheet">
+<!-- шрифты логотипа — только буквы «Teaming» (+x для замера высоты строчных): по паре КБ вместо целых шрифтов -->
+<link href="https://fonts.googleapis.com/css2?family=Space+Mono:wght@700&amp;family=Space+Grotesk:wght@300&amp;family=Inter:ital,wght@0,200;0,800;1,900&amp;family=JetBrains+Mono:wght@500&amp;family=Playfair+Display:ital,wght@0,700;1,400&amp;family=Anton&amp;family=Grenze+Gotisch:wght@700&amp;family=Unbounded:wght@800&amp;family=Instrument+Serif:ital@1&amp;family=Major+Mono+Display&amp;family=Bodoni+Moda:wght@900&amp;family=Pixelify+Sans:wght@600&amp;family=Syne:wght@800&amp;family=Rubik+Mono+One&amp;family=Monoton&amp;family=Silkscreen:wght@700&amp;text=Teamingx&amp;display=swap" rel="stylesheet">
 <style>
   :root {
     --bg: #000; --panel: #111; --panel-2: #1a1a1a;
@@ -294,7 +296,9 @@ void main(){
     const gl = c.getContext('webgl', { alpha: false, antialias: false })
     if (!gl) return
     // на телефоне облаков меньше — шейдер легче
-    const want = matchMedia('(pointer: coarse)').matches ? 48 : 256
+    const touch = matchMedia('(pointer: coarse)').matches
+    const want = touch ? 48 : 256
+    const FPS = 60
     const cap = Math.max(32, Math.min(want, gl.getParameter(gl.MAX_FRAGMENT_UNIFORM_VECTORS) - 16))
     const prog = (frag) => {
       const sh = (type, src) => {
@@ -425,7 +429,7 @@ void main(){
     }
     const frame = (t) => {
       requestAnimationFrame(frame)
-      if (t - last < 1000 / 61) return // не чаще 60 кадров/с на 144-герцовых мониторах
+      if (t - last < 1000 / (FPS + 1)) return // не чаще FPS, в т.ч. на 144-герцовых мониторах
       last = t
       draw(performance.now())
     }
